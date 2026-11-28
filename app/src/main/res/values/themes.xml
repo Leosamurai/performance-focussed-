@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.PerformanceFocus" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#6750A4</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+    </style>
+</resources>
