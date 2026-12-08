@@ -1,9 +1,11 @@
 package com.example.performancefocus
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -17,23 +19,37 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     private val appPrefs by lazy { getSharedPreferences("focus", MODE_PRIVATE) }
 
+    private fun openSettings(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, "This setting is not available on this device.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
                 FocusScreen(
                     onChooseApp = { intent, packageName ->
-                        appPrefs.edit().putString("selected_app", packageName).apply()
-                        startActivity(intent)
+                        try {
+                            startActivity(intent)
+                            appPrefs.edit().putString("selected_app", packageName).apply()
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(this, "That app cannot be opened.", Toast.LENGTH_SHORT).show()
+                        } catch (_: SecurityException) {
+                            Toast.makeText(this, "Android blocked opening that app.", Toast.LENGTH_SHORT).show()
+                        }
                     },
                     onBatterySettings = {
-                        startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                        openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                     },
                     onNotifications = {
-                        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        openSettings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     },
                     onDoNotDisturb = {
-                        startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))
+                        openSettings(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                     },
                     selectedPackage = appPrefs.getString("selected_app", null)
                 )
@@ -54,19 +70,20 @@ fun FocusScreen(
     var query by remember { mutableStateOf("") }
 
     val apps = remember(query) {
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        context.packageManager.queryIntentActivities(intent, 0)
+        val launcherQuery = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        context.packageManager.queryIntentActivities(launcherQuery, 0)
             .mapNotNull { resolve ->
                 val app = resolve.activityInfo.applicationInfo
-                if ((app.flags and ApplicationInfo.FLAG_SYSTEM) == 0) {
-                    AppInfo(
+                if ((app.flags and ApplicationInfo.FLAG_SYSTEM) != 0) {
+                    null
+                } else {
+                    val launchIntent = context.packageManager.getLaunchIntentForPackage(app.packageName)
+                    if (launchIntent == null) null else AppInfo(
                         app.loadLabel(context.packageManager).toString(),
                         app.packageName,
-                        Intent(Intent.ACTION_MAIN)
-                            .addCategory(Intent.CATEGORY_LAUNCHER)
-                            .setPackage(app.packageName)
+                        launchIntent
                     )
-                } else null
+                }
             }
             .distinctBy { it.packageName }
             .filter { it.label.contains(query, ignoreCase = true) }
