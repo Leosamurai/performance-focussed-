@@ -9,8 +9,8 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.performancefocus"
-        minSdk = 31
+        applicationId = "com.leosamurai.performancefocus.v13"
+        minSdk = 26
         targetSdk = 35
         versionCode = 4
         versionName = "1.3"
