@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     },
                     onDoNotDisturb = {
-                        startActivity(Intent(Settings.ACTION_ZEN_MODE_SETTINGS))
+                        startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))
                     },
                     selectedPackage = appPrefs.getString("selected_app", null)
                 )
