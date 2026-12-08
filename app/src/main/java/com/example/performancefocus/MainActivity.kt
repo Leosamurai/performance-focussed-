@@ -1,8 +1,5 @@
 package com.example.performancefocus
 
-import android.app.ActivityManager
-import android.app.usage.UsageStatsManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
@@ -83,7 +80,7 @@ fun FocusScreen(
         item {
             Text("Performance Focus", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
-            Text("Choose an app. This mode removes distractions and opens your selected app directly.")
+            Text("Choose an app to open. Use Do Not Disturb and battery settings to reduce interruptions.")
         }
         item {
             OutlinedTextField(
@@ -100,7 +97,7 @@ fun FocusScreen(
             }
         }
         item {
-            OutlinedButton(onClick = onNotifications, modifier = Modifier.fillWidth()) {
+            OutlinedButton(onClick = onNotifications, modifier = Modifier.fillMaxWidth()) {
                 Text("Notification controls")
             }
         }
