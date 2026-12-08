@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.os.BatteryManager
+import android.os.Bundle
 import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
